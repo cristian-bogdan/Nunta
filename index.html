@@ -368,6 +368,7 @@ nav a:hover::after,nav a.active::after{left:.9rem;right:.9rem;}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
 .form-group{display:flex;flex-direction:column;gap:.4rem;position:relative;}
 .form-group label{font-family:'Cinzel',serif;font-size:7.5px;letter-spacing:.25em;text-transform:uppercase;color:rgba(201,169,110,.65);}
+.form-hint{font-family:'Cormorant Garamond',serif;font-size:.94rem;font-style:italic;color:var(--muted);line-height:1.45;margin:-.1rem 0 .2rem;}
 .form-group input,.form-group select,.form-group textarea{
   background:rgba(255,255,255,.95);
   border:none;border-bottom:1px solid rgba(26,18,8,.18);
@@ -560,11 +561,7 @@ footer{background:var(--deep);border-top:1px solid rgba(201,169,110,.12);padding
     <p class="party-group-title reveal" id="parentsLabel"></p>
     <div class="party-grid reveal d1" id="parentsGrid"></div>
     <p class="party-group-title reveal" id="godparentsLabel"></p>
-    <div class="party-grid reveal d1" id="godparentsGrid"></div>
-    <p class="party-group-title reveal" id="bridesmaidsLabel"></p>
-    <div class="party-grid reveal d1" id="bridesmaidsGrid"></div>
-    <p class="party-group-title reveal" id="groomsmenLabel"></p>
-    <div class="party-grid reveal d1" id="groomsmenGrid"></div>
+    <div class="party-grid reveal d1" id="godparentsGrid" style="margin-bottom:0"></div>
   </div>
 </div>
 
@@ -622,6 +619,10 @@ footer{background:var(--deep);border-top:1px solid rgba(201,169,110,.12);padding
           <input type="text" id="fLast" placeholder="">
         </div>
       </div>
+      <div class="form-group">
+        <label id="fPhoneLabel" for="fPhone"></label>
+        <input type="tel" id="fPhone" placeholder="" autocomplete="tel">
+      </div>
       <div class="form-row">
         <div class="form-group">
           <label id="fAttLabel"></label>
@@ -640,6 +641,7 @@ footer{background:var(--deep);border-top:1px solid rgba(201,169,110,.12);padding
       </div>
       <div class="form-group">
         <label id="fMsgLabel"></label>
+        <p class="form-hint" id="fMsgHint"></p>
         <textarea id="fMsg" placeholder=""></textarea>
       </div>
       <button class="rsvp-btn" onclick="handleRSVP()" id="rsvpBtn">
@@ -696,11 +698,7 @@ const C = {
       {i:"V",name:"Vasilică Nica",role:"Tatăl Mirelui"}
     ],
     godparentsLabel:"Nașii Noștri",
-    godparents:[{i:"A",name:"Adelina",role:"Nașă"},{i:"V",name:"Vasile",role:"Naș"}],
-    bridesmaidsLabel:"Domnișoare de Onoare",
-    bridesmaids:[{i:"A",name:"Nume Persoană",role:"Domnișoară de Onoare"},{i:"B",name:"Nume Persoană",role:"Domnișoară de Onoare"},{i:"C",name:"Nume Persoană",role:"Domnișoară de Onoare"},{i:"D",name:"Nume Persoană",role:"Domnișoară de Onoare"}],
-    groomsmenLabel:"Cavaleri de Onoare",
-    groomsmen:[{i:"E",name:"Nume Persoană",role:"Cavaler de Onoare"},{i:"F",name:"Nume Persoană",role:"Cavaler de Onoare"},{i:"G",name:"Nume Persoană",role:"Cavaler de Onoare"},{i:"H",name:"Nume Persoană",role:"Cavaler de Onoare"}]
+    godparents:[{i:"A",name:"Adelina",role:"Nașă"},{i:"V",name:"Vasile",role:"Naș"}]
   },
   venue:{
     label:"Locație", title:"Unde și Cum Ajungeți",
@@ -719,15 +717,18 @@ const C = {
     sub:"Confirmați prezența până la data de [Data Limită]",
     firstName:"Prenume", firstPh:"Introduceți prenumele",
     lastName:"Nume", lastPh:"Introduceți numele",
+    phone:"Număr de Telefon (opțional)", phonePh:"Ex: 07xx xxx xxx",
     attending:"Veți Participa?", attendingPh:"Selectați opțiunea",
     attendingYes:"Voi participa cu plăcere", attendingNo:"Din păcate, nu pot participa",
     guests:"Numărul de Persoane",
-    message:"Mesaj pentru Mire și Mireasă", messagePh:"Scrieți un mesaj de felicitări…",
+    message:"Mesaj pentru Mire și Mireasă",
+    messageHint:"Vă încurajăm să ne scrieți aici dacă aveți restricții alimentare, alergii sau dacă aveți nevoie de un meniu pentru copii.",
+    messagePh:"Scrieți un mesaj de felicitări, eventuale restricții alimentare sau detalii despre meniul pentru copii…",
     btn:"Trimiteți Confirmarea", btnDone:"✦ Mulțumim — Ne vedem curând! ✦"
   },
   footer:{names:"Iunia & Cristian", date:"29 mai 2027 · Slănic-Moldova & Dofteana"},
   rsvpScriptUrl:'https://script.google.com/macros/s/AKfycbwhELZMew9DrFNu20jGsN5-wHL9haCQhsIdAYroycmEu3CT8CYyZ0_qpjQ3XJVZv6_1TQ/exec',
-  password: 'MTVtYWkyMDI3'
+  password: 'MjltYWkyMDI3'
 };
 
 /* ══════════════════════════════════════════
@@ -874,6 +875,7 @@ async function handleRSVP(){
   const data={
     first_name:document.getElementById('fFirst').value.trim(),
     last_name:document.getElementById('fLast').value.trim(),
+    phone:document.getElementById('fPhone').value.trim(),
     attending:document.getElementById('fAtt').value,
     num_guests:parseInt(document.getElementById('fGuests').value),
     message:document.getElementById('fMsg').value.trim(),
@@ -894,7 +896,7 @@ async function handleRSVP(){
       txt.textContent=C.rsvp.btnDone;
       btn.style.background='var(--gold)';btn.style.cursor='default';
       btn.querySelector('.btn-txt').style.color='var(--deep)';
-      ['fFirst','fLast','fMsg'].forEach(id=>document.getElementById(id).value='');
+      ['fFirst','fLast','fPhone','fMsg'].forEach(id=>document.getElementById(id).value='');
       document.getElementById('fAtt').value='';document.getElementById('fGuests').value='1';
       notify('✓ Mulțumim! Confirmarea a fost trimisă cu succes!','success',6000);
     } else {
@@ -950,13 +952,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('partyTitle').textContent=C.party.title;
   document.getElementById('parentsLabel').textContent=C.party.parentsLabel;
   document.getElementById('godparentsLabel').textContent=C.party.godparentsLabel;
-  document.getElementById('bridesmaidsLabel').textContent=C.party.bridesmaidsLabel;
-  document.getElementById('groomsmenLabel').textContent=C.party.groomsmenLabel;
   const pc=p=>`<div class="party-card"><div class="party-avatar">${p.i}</div><div class="party-name">${p.name}</div><div class="party-role">${p.role}</div></div>`;
   document.getElementById('parentsGrid').innerHTML=C.party.parents.map(pc).join('');
   document.getElementById('godparentsGrid').innerHTML=C.party.godparents.map(pc).join('');
-  document.getElementById('bridesmaidsGrid').innerHTML=C.party.bridesmaids.map(pc).join('');
-  document.getElementById('groomsmenGrid').innerHTML=C.party.groomsmen.map(pc).join('');
 
   // Venue
   document.getElementById('venueLabel').textContent=C.venue.label;
@@ -999,12 +997,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('fFirst').placeholder=C.rsvp.firstPh;
   document.getElementById('fLastLabel').textContent=C.rsvp.lastName;
   document.getElementById('fLast').placeholder=C.rsvp.lastPh;
+  document.getElementById('fPhoneLabel').textContent=C.rsvp.phone;
+  document.getElementById('fPhone').placeholder=C.rsvp.phonePh;
   document.getElementById('fAttLabel').textContent=C.rsvp.attending;
   document.getElementById('fAttOpt0').textContent=C.rsvp.attendingPh;
   document.getElementById('fAttOpt1').textContent=C.rsvp.attendingYes;
   document.getElementById('fAttOpt2').textContent=C.rsvp.attendingNo;
   document.getElementById('fGuestsLabel').textContent=C.rsvp.guests;
   document.getElementById('fMsgLabel').textContent=C.rsvp.message;
+  document.getElementById('fMsgHint').textContent=C.rsvp.messageHint;
   document.getElementById('fMsg').placeholder=C.rsvp.messagePh;
   document.getElementById('rsvpBtnTxt').textContent=C.rsvp.btn;
 
