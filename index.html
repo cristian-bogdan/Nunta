@@ -957,7 +957,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const allPhotos=[C.story.photo,...C.gallery.photos];
   const storyBox=document.getElementById('storyImg');
   if(C.story.photo&&C.story.photo.src){
-    storyBox.innerHTML=`<img src="${C.story.photo.src}" alt="${C.story.photo.alt||''}" style="object-position:${C.story.photo.pos||'center'}" onclick="openLightbox(0)">`;
+    storyBox.innerHTML=`<img src="${C.story.photo.src}" alt="${C.story.photo.alt||''}" decoding="async" fetchpriority="high" style="object-position:${C.story.photo.pos||'center'}" onclick="openLightbox(0)">`;
   } else {
     storyBox.textContent=C.story.photo||'';
   }
@@ -971,7 +971,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('galleryTitle').textContent=C.gallery.title;
   document.getElementById('galleryGrid').innerHTML=C.gallery.photos.map((p,i)=>
     p&&p.src
-      ?`<div class="gallery-cell"><img src="${p.src}" alt="${p.alt||''}" loading="lazy" style="object-position:${p.pos||'center'}" onclick="openLightbox(${i+1})"></div>`
+      ?`<div class="gallery-cell"><img src="${p.src}" alt="${p.alt||''}" loading="lazy" decoding="async" style="object-position:${p.pos||'center'}" onclick="openLightbox(${i+1})"></div>`
       :`<div class="gallery-cell"><div class="gallery-ph">${p}</div></div>`
   ).join('');
   window._lbPhotos=allPhotos.filter(p=>p&&p.src);
