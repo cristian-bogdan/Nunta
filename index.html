@@ -147,8 +147,9 @@ nav a:hover::after,nav a.active::after{left:.9rem;right:.9rem;}
 /* ─── HERO ─── */
 #hero{
   min-height:100vh;
+  min-height:100svh;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:7rem 2rem 6rem;
+  text-align:center;padding:6.5rem 2rem 3.5rem;
   position:relative;overflow:hidden;
 }
 .hero-bg{
@@ -208,13 +209,33 @@ nav a:hover::after,nav a.active::after{left:.9rem;right:.9rem;}
 
 /* Scroll cue */
 .scroll-cue{
-  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
-  display:flex;flex-direction:column;align-items:center;gap:.5rem;
-  animation:fadeUp 1.2s .9s ease both;
-  pointer-events:none;
+  margin-top:2.6rem;
+  display:inline-flex;flex-direction:column;align-items:center;gap:.55rem;
+  text-decoration:none;
+  animation:fadeUp 1s .6s ease both;
+  cursor:none;
 }
-.scroll-cue-txt{font-family:'Cinzel',serif;font-size:7px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase;}
-.scroll-line{width:1px;height:48px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollPulse 2.2s ease infinite;}
+.scroll-cue-btn{
+  display:inline-flex;align-items:center;gap:.55rem;
+  padding:.6rem 1.35rem;
+  border:1px solid var(--border);
+  background:rgba(252,246,243,.65);
+  backdrop-filter:blur(6px);
+  color:var(--gold-deep);
+  transition:border-color .35s,background-color .35s,color .35s,transform .35s;
+}
+.scroll-cue:hover .scroll-cue-btn,
+.scroll-cue:focus-visible .scroll-cue-btn{
+  border-color:var(--border-s);
+  background:var(--gold-pale);
+  color:var(--ink);
+  transform:translateY(2px);
+}
+.scroll-cue:focus-visible{outline:none;}
+.scroll-cue-txt{font-family:'Cinzel',serif;font-size:8px;letter-spacing:.26em;color:inherit;text-transform:uppercase;line-height:1;}
+.scroll-cue-icon{width:12px;height:12px;flex-shrink:0;animation:scrollArrow 2.2s ease-in-out infinite;}
+.scroll-line{width:1px;height:28px;background:linear-gradient(to bottom,var(--gold),transparent);animation:scrollPulse 2.2s ease infinite;}
+@keyframes scrollArrow{0%,100%{transform:translateY(-1.5px);opacity:.65}50%{transform:translateY(2px);opacity:1}}
 @keyframes scrollPulse{0%,100%{opacity:.25;transform:scaleY(.5)}50%{opacity:.9;transform:scaleY(1)}}
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
@@ -452,8 +473,13 @@ footer{background:var(--deep);border-top:1px solid rgba(201,142,130,.16);padding
   .tl-left:empty,.tl-right:empty{display:none;}
   .timeline::before{display:none;}
   .form-row{grid-template-columns:1fr;}
+  #hero{padding:4.5rem 1.25rem 2.25rem;}
+  .hero-eyebrow{margin-bottom:1.6rem;}
+  .hero-date-loc{margin-top:1.6rem;}
   .hero-amp{font-size:2.2rem;}
-  .countdown{gap:1.4rem;}
+  .countdown{gap:clamp(.65rem,3vw,1.4rem);margin-top:1.85rem;}
+  .scroll-cue{margin-top:1.85rem;cursor:pointer;}
+  .scroll-line{height:22px;}
   #story,#schedule,#venue{padding:5rem 1.5rem;}
   #gallery,#party,#rsvp{padding:5rem 1.5rem;}
 }
@@ -534,9 +560,15 @@ footer{background:var(--deep);border-top:1px solid rgba(201,142,130,.16);padding
   </div>
   <div class="countdown" id="countdown"></div>
 
-  <div class="scroll-cue">
-    <div class="scroll-line"></div>
-  </div>
+  <a href="#story" class="scroll-cue" aria-label="Derulați în jos către Povestea Noastră">
+    <span class="scroll-cue-btn">
+      <span class="scroll-cue-txt">Derulați în jos</span>
+      <svg class="scroll-cue-icon" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span class="scroll-line" aria-hidden="true"></span>
+  </a>
 </div>
 
 <!-- STORY -->
@@ -606,11 +638,6 @@ footer{background:var(--deep);border-top:1px solid rgba(201,142,130,.16);padding
         <div class="venue-card-name" id="vPartyName"></div>
         <p id="vPartyAddr"></p>
         <a class="venue-link" id="vPartyMapLink" target="_blank" rel="noopener noreferrer"></a>
-      </div>
-      <div class="venue-card">
-        <div class="venue-card-label" id="vHotelLabel"></div>
-        <div class="venue-card-name" id="vHotelName"></div>
-        <p id="vHotelDesc"></p>
       </div>
     </div>
     <div class="venue-map-wrap reveal d3">
@@ -737,7 +764,6 @@ const C = {
     partyLabel:"Petrecerea · Ora 18:00", partyName:"Green Property", partyAddr:"Dofteana",
     partyMapUrl:"https://maps.app.goo.gl/FmkVGvxTbNCfaju97",
     partyEmbedUrl:"https://maps.google.com/maps?q=46.2928489,26.4904027&hl=ro&z=16&output=embed",
-    hotelLabel:"Cazare Recomandată", hotelName:"[Nume Hotel]", hotelDesc:"[Adresa]<br>[Localitate], [Județ]",
     getTitle:"Cum Se Ajunge",
     byCar:{icon:"🚗",title:"Cu Mașina",desc:"Parcare gratuită disponibilă la locația evenimentului."}
   },
@@ -1013,9 +1039,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   const vPartyLink=document.getElementById('vPartyMapLink');
   vPartyLink.href=C.venue.partyMapUrl;
   vPartyLink.textContent='Deschide în Google Maps →';
-  document.getElementById('vHotelLabel').textContent=C.venue.hotelLabel;
-  document.getElementById('vHotelName').textContent=C.venue.hotelName;
-  document.getElementById('vHotelDesc').innerHTML=C.venue.hotelDesc;
   const mapPlaces=[
     {label:'Biserica Sfântul Ilie',src:C.venue.ceremEmbedUrl},
     {label:'Green Property',src:C.venue.partyEmbedUrl}
@@ -1071,7 +1094,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   },1400);
 
   // Cursor hover on interactive elements
-  document.querySelectorAll('a,button,input,select,textarea,.party-card,.gallery-cell,.story-img-box,.save-date-btn,.venue-link,.venue-map-tab').forEach(el=>{
+  document.querySelectorAll('a,button,input,select,textarea,.party-card,.gallery-cell,.story-img-box,.save-date-btn,.scroll-cue,.venue-link,.venue-map-tab').forEach(el=>{
     el.addEventListener('mouseenter',()=>curHover(true));
     el.addEventListener('mouseleave',()=>curHover(false));
   });
